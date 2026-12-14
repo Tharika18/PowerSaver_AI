@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Bills – PowerSaver AI{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-receipt text-success"></i> Electricity Bills</h2>
+  <div>
+    <button class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#ocrModal"><i class="bi bi-camera"></i> Scan Bill</button>
+    <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i> Add Bill</button>
+  </div>
+</div>
+
+<div class="card shadow-sm p-3">
+  <div class="d-flex mb-2">
+    <input type="search" class="form-control me-2" id="searchBill" placeholder="Search by month or year...">
+  </div>
+  {% if bills %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle" id="billsTable">
+      <thead><tr><th>Month</th><th>Units</th><th>Amount</th><th>Source</th><th>Notes</th><th></th></tr></thead>
+      <tbody>
+        {% for b in bills %}
+        <tr>
+          <td>{{ b.billing_month|month_name }} {{ b.billing_year }}</td>
+          <td>{{ b.units_kwh }} kWh</td>
+          <td>₹{{ b.amount_rs }}</td>
+          <td><span class="badge bg-secondary">{{ b.source }}</span></td>
+          <td class="text-muted small">{{ b.notes or '' }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('delete_bill', bill_id=b.id) }}" class="d-inline" onsubmit="return confirm('Delete this bill?')">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted mb-0">No bills yet. Add your first bill using the buttons above.</p>
+  {% endif %}
+</div>
+
+<!-- Add Bill Modal -->
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <form method="POST">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="modal-header"><h5 class="modal-title">Add Bill</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label">Month</label>
+            <select name="billing_month" class="form-select" required>
+              {% for m in range(1,13) %}<option value="{{ m }}">{{ m|month_name }}</option>{% endfor %}
+            </select></div>
+          <div class="col-6"><label class="form-label">Year</label>
+            <input type="number" name="billing_year" class="form-control" min="2000" max="2100" value="{{ 2025 }}" required></div>
+          <div class="col-6"><label class="form-label">Units (kWh)</label>
+            <input type="number" step="0.01" name="units_kwh" class="form-control" required></div>
+          <div class="col-6"><label class="form-label">Amount (₹)</label>
+            <input type="number" step="0.01" name="amount_rs" class="form-control" required></div>
+          <div class="col-12"><label class="form-label">Notes (optional)</label>
+            <input name="notes" class="form-control" maxlength="255"></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-success">Save</button></div>
+    </form>
+  </div></div>
+</div>
+
+<!-- OCR Modal -->
+<div class="modal fade" id="ocrModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <form method="POST" action="{{ url_for('bills_ocr') }}" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="modal-header"><h5 class="modal-title">Scan Bill (OCR)</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <p class="small text-muted">Upload a PNG/JPG of your bill. We'll try to extract units, amount and month. You can verify before saving.</p>
+        <input type="file" name="file" accept="image/*" class="form-control" required>
+      </div>
+      <div class="modal-footer"><button class="btn btn-success">Extract</button></div>
+    </form>
+  </div></div>
+</div>
+
+{% if ocr_result %}
+<div class="modal fade show d-block" id="ocrResult" style="background:rgba(0,0,0,.5)" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <form method="POST" action="{{ url_for('bills') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="modal-header"><h5 class="modal-title">Verify Extracted Values</h5>
+        <a href="{{ url_for('bills') }}" class="btn-close"></a></div>
+      <div class="modal-body">
+        {% if ocr_result.error %}<div class="alert alert-warning small">OCR error: {{ ocr_result.error }}</div>{% endif %}
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label">Month</label>
+            <input type="number" min="1" max="12" name="billing_month" class="form-control" value="{{ ocr_result.month or '' }}" required></div>
+          <div class="col-6"><label class="form-label">Year</label>
+            <input type="number" name="billing_year" class="form-control" value="{{ ocr_result.year or 2025 }}" required></div>
+          <div class="col-6"><label class="form-label">Units (kWh)</label>
+            <input type="number" step="0.01" name="units_kwh" class="form-control" value="{{ ocr_result.units_kwh or '' }}" required></div>
+          <div class="col-6"><label class="form-label">Amount (₹)</label>
+            <input type="number" step="0.01" name="amount_rs" class="form-control" value="{{ ocr_result.amount_rs or '' }}" required></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a href="{{ url_for('bills') }}" class="btn btn-secondary">Cancel</a>
+        <button class="btn btn-success">Save Bill</button>
+      </div>
+    </form>
+  </div></div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('searchBill')?.addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('#billsTable tbody tr').forEach(tr => {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

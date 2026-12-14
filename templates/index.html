@@ -1,0 +1,370 @@
+
+{% extends "base.html" %}
+
+{% block title %}PowerSaver AI | Smarter Energy. Better Living.{% endblock %}
+
+{% block content %}
+
+{% if error_code %}
+
+<section class="error-section">
+    <div class="error-code">{{ error_code }}</div>
+    <h2>Something went wrong</h2>
+    <p>Please return to the home page.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary-main">Back Home</a>
+</section>
+
+{% else %}
+
+<!-- HERO SECTION -->
+<section class="landing-hero">
+
+    <div class="hero-glow hero-glow-one"></div>
+    <div class="hero-glow hero-glow-two"></div>
+
+    <div class="row align-items-center g-5 position-relative">
+
+        <div class="col-lg-6">
+
+            <div class="hero-label">
+                <span class="live-dot"></span>
+                SMART HOUSEHOLD ENERGY MANAGEMENT
+            </div>
+
+            <h1 class="hero-heading">
+                Take control of
+                your energy.
+                <span>Power your savings.</span>
+            </h1>
+
+            <p class="hero-description">
+                Understand your electricity usage, manage household
+                appliances and discover smarter ways to reduce your
+                energy consumption with intelligent insights.
+            </p>
+
+            <div class="hero-actions">
+
+                <a href="{{ url_for('auth', mode='register') }}"
+                   class="btn btn-primary-main">
+                    Get Started Free
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>
+
+                <a href="#features" class="btn btn-secondary-main">
+                    Explore Features
+                    <i class="bi bi-arrow-down-right"></i>
+                </a>
+
+            </div>
+
+            <div class="hero-trust-row">
+                <div class="trust-item">
+                    <i class="bi bi-receipt-cutoff"></i>
+                    <span>Bill Tracking</span>
+                </div>
+
+                <div class="trust-divider"></div>
+
+                <div class="trust-item">
+                    <i class="bi bi-cpu"></i>
+                    <span>AI Insights</span>
+                </div>
+
+                <div class="trust-divider"></div>
+
+                <div class="trust-item">
+                    <i class="bi bi-leaf"></i>
+                    <span>Energy Saving</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- VISUAL PREVIEW -->
+        <div class="col-lg-6">
+
+            <div class="hero-visual">
+
+                <div class="visual-topbar">
+                    <div>
+                        <span class="visual-eyebrow">POWER SAVER</span>
+                        <h5>Energy Overview</h5>
+                    </div>
+
+                    <span class="visual-icon">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                    </span>
+                </div>
+
+                <div class="visual-main-card">
+
+                    <div class="visual-card-heading">
+                        <div>
+                            <span class="visual-muted">SMART ENERGY</span>
+                            <h3>Manage smarter.</h3>
+                        </div>
+
+                        <span class="visual-status">
+                            <span class="live-dot"></span> Preview
+                        </span>
+                    </div>
+
+                    <div class="energy-illustration">
+                        <div class="energy-circle energy-circle-one"></div>
+                        <div class="energy-circle energy-circle-two"></div>
+                        <div class="energy-core">
+                            <i class="bi bi-lightning-charge-fill"></i>
+                        </div>
+                    </div>
+
+                    <div class="visual-bottom">
+                        <div>
+                            <i class="bi bi-graph-up-arrow"></i>
+                            <span>Usage analysis</span>
+                        </div>
+
+                        <div>
+                            <i class="bi bi-stars"></i>
+                            <span>AI recommendations</span>
+                        </div>
+
+                        <div>
+                            <i class="bi bi-shield-check"></i>
+                            <span>Personal dashboard</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="floating-chip floating-chip-top">
+                    <span class="chip-icon">
+                        <i class="bi bi-lightbulb-fill"></i>
+                    </span>
+                    <span>
+                        <strong>Smart insights</strong>
+                        <small>Make informed decisions</small>
+                    </span>
+                </div>
+
+                <div class="floating-chip floating-chip-bottom">
+                    <span class="chip-icon chip-icon-mint">
+                        <i class="bi bi-leaf-fill"></i>
+                    </span>
+                    <span>
+                        <strong>Energy conscious</strong>
+                        <small>Every unit matters</small>
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="hero-bottom-line"></div>
+
+</section>
+
+
+<!-- INTRO STRIP -->
+<section class="intro-strip">
+    <div>
+        <span class="section-kicker">ONE PLATFORM</span>
+        <h2>Everything your household energy needs.</h2>
+    </div>
+
+    <p>
+        From electricity bills to appliance usage and AI-powered
+        analysis, bring your energy information together.
+    </p>
+</section>
+
+
+<!-- FEATURES -->
+<section id="features" class="landing-section">
+
+    <div class="section-heading-row">
+        <div>
+            <span class="section-kicker">WHAT YOU CAN DO</span>
+            <h2 class="section-title">Powerful features.<br><span>Practical insights.</span></h2>
+        </div>
+
+        <p class="section-description">
+            Useful tools designed to help you understand,
+            monitor and manage your household electricity.
+        </p>
+    </div>
+
+    <div class="row g-3 g-lg-4">
+
+        {% for icon, title, desc in [
+            ('bi-receipt-cutoff', 'Bill Management', 'Store, organise and analyse your household electricity bills.'),
+            ('bi-camera', 'OCR Bill Scanner', 'Upload a bill image and extract supported bill information.'),
+            ('bi-plug', 'Appliance Tracking', 'Manage appliances, wattage, quantity and daily usage hours.'),
+            ('bi-graph-up-arrow', 'AI Prediction', 'Explore electricity consumption predictions when sufficient history is available.'),
+            ('bi-lightbulb', 'Smart Recommendations', 'Discover practical suggestions based on available usage information.'),
+            ('bi-sliders', 'Energy Simulator', 'Explore how changing appliance usage can affect estimated consumption.'),
+            ('bi-file-earmark-pdf', 'PDF Reports', 'Generate downloadable reports for your energy information.'),
+            ('bi-globe-asia-australia', 'Carbon Footprint', 'Explore estimated carbon emissions associated with electricity use.')
+        ] %}
+
+        <div class="col-sm-6 col-lg-3">
+
+            <article class="feature-card">
+
+                <div class="feature-card-top">
+                    <span class="feature-icon">
+                        <i class="bi {{ icon }}"></i>
+                    </span>
+
+                    <span class="feature-arrow">
+                        <i class="bi bi-arrow-up-right"></i>
+                    </span>
+                </div>
+
+                <h3>{{ title }}</h3>
+                <p>{{ desc }}</p>
+
+            </article>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- HOW IT WORKS -->
+<section id="how" class="how-section">
+
+    <div class="text-center section-heading-centered">
+        <span class="section-kicker">SIMPLE PROCESS</span>
+        <h2 class="section-title">Your journey to <span>smarter energy.</span></h2>
+        <p>Get started in four simple steps.</p>
+    </div>
+
+    <div class="row g-3 g-lg-4">
+
+        <div class="col-md-3">
+            <div class="process-card">
+                <span class="process-number">01</span>
+                <div class="process-icon"><i class="bi bi-person-plus"></i></div>
+                <h3>Create Account</h3>
+                <p>Register and set up your household account.</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="process-card">
+                <span class="process-number">02</span>
+                <div class="process-icon"><i class="bi bi-receipt"></i></div>
+                <h3>Add Your Data</h3>
+                <p>Enter electricity bills and appliance details.</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="process-card">
+                <span class="process-number">03</span>
+                <div class="process-icon"><i class="bi bi-cpu"></i></div>
+                <h3>Explore Insights</h3>
+                <p>View analysis, predictions and recommendations.</p>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="process-card">
+                <span class="process-number">04</span>
+                <div class="process-icon"><i class="bi bi-leaf"></i></div>
+                <h3>Make Better Choices</h3>
+                <p>Use insights to make informed energy decisions.</p>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- AI SECTION -->
+<section class="ai-section">
+
+    <div class="row align-items-center g-4">
+
+        <div class="col-lg-8">
+
+            <span class="section-kicker">INTELLIGENT ENERGY ANALYSIS</span>
+
+            <h2>
+                Data that helps you
+                <span>think smarter.</span>
+            </h2>
+
+            <p>
+                PowerSaver AI brings together historical electricity
+                information, appliance usage and machine learning
+                techniques to support energy analysis and prediction.
+            </p>
+
+            <div class="ai-points">
+                <span><i class="bi bi-check-circle-fill"></i> Historical usage analysis</span>
+                <span><i class="bi bi-check-circle-fill"></i> Consumption forecasting</span>
+                <span><i class="bi bi-check-circle-fill"></i> Data-based insights</span>
+            </div>
+
+            <a href="{{ url_for('auth', mode='register') }}"
+               class="btn btn-primary-main mt-4">
+                Explore PowerSaver AI
+                <i class="bi bi-arrow-up-right"></i>
+            </a>
+
+        </div>
+
+        <div class="col-lg-4">
+            <div class="ai-visual">
+                <div class="ai-orbit orbit-one"></div>
+                <div class="ai-orbit orbit-two"></div>
+                <div class="ai-center">
+                    <i class="bi bi-cpu-fill"></i>
+                </div>
+                <span class="ai-decoration ai-decoration-one"><i class="bi bi-lightning-fill"></i></span>
+                <span class="ai-decoration ai-decoration-two"><i class="bi bi-graph-up"></i></span>
+                <span class="ai-decoration ai-decoration-three"><i class="bi bi-leaf"></i></span>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FINAL CTA -->
+<section class="final-cta text-center">
+
+    <span class="section-kicker">START YOUR JOURNEY</span>
+
+    <h2>
+        Make every unit of electricity
+        <span>count.</span>
+    </h2>
+
+    <p>
+        Take a smarter approach to household electricity management
+        with PowerSaver AI.
+    </p>
+
+    <a href="{{ url_for('auth', mode='register') }}"
+       class="btn btn-primary-main">
+        Create Your Free Account
+        <i class="bi bi-arrow-up-right"></i>
+    </a>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

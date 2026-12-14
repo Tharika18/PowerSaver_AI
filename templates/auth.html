@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create account' if mode == 'register' else 'Welcome back' }} | PowerSaver AI{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+    <div class="auth-orb auth-orb-one"></div>
+    <div class="auth-orb auth-orb-two"></div>
+    <div class="auth-grid" aria-hidden="true"></div>
+
+    <div class="auth-layout-grid">
+        <div class="auth-story">
+            <a class="auth-brand" href="{{ url_for('index') }}">
+                <span class="brand-symbol"><i class="bi bi-lightning-charge-fill"></i></span>
+                <span>PowerSaver<span class="brand-ai"> AI</span></span>
+            </a>
+            <span class="auth-kicker"><span class="live-dot"></span> INTELLIGENT HOUSEHOLD ENERGY</span>
+            <h1>{{ 'A smarter way to manage your energy.' if mode == 'register' else 'Welcome back to smarter energy.' }}</h1>
+            <p>Understand your household electricity usage, track bills and make informed energy-saving decisions with PowerSaver AI.</p>
+            <div class="auth-benefits">
+                <div><i class="bi bi-shield-check"></i><span>Private household account</span></div>
+                <div><i class="bi bi-graph-up-arrow"></i><span>Clear usage insights</span></div>
+                <div><i class="bi bi-lightning-charge"></i><span>Smarter energy decisions</span></div>
+            </div>
+            <div class="auth-energy-art" aria-hidden="true">
+                <div class="auth-ring auth-ring-a"></div>
+                <div class="auth-ring auth-ring-b"></div>
+                <div class="auth-energy-core"><i class="bi bi-lightning-charge-fill"></i></div>
+                <span class="auth-spark auth-spark-a"><i class="bi bi-stars"></i></span>
+                <span class="auth-spark auth-spark-b"><i class="bi bi-leaf-fill"></i></span>
+            </div>
+        </div>
+
+        <div class="auth-card-wrap">
+            <div class="auth-card">
+                <div class="auth-card-top">
+                    <span class="auth-card-icon"><i class="bi bi-person-lock"></i></span>
+                    <span class="auth-secure"><i class="bi bi-shield-lock"></i> SECURE ACCESS</span>
+                </div>
+                <p class="auth-eyebrow">{{ 'GET STARTED' if mode == 'register' else 'YOUR ENERGY SPACE' }}</p>
+                <h2>{{ 'Create your account' if mode == 'register' else 'Sign in to continue' }}</h2>
+                <p class="auth-subtitle">{{ 'Join PowerSaver AI and start organising your household energy information.' if mode == 'register' else 'Enter your account details to open your dashboard.' }}</p>
+
+                <form method="POST" action="{{ url_for('auth') }}" class="auth-form" novalidate>
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <input type="hidden" name="mode" value="{{ mode }}">
+
+                    {% if mode == 'register' %}
+                    <div class="auth-field">
+                        <label for="auth-name">Full name</label>
+                        <div class="auth-input-wrap">
+                            <i class="bi bi-person"></i>
+                            <input id="auth-name" name="name" type="text" class="form-control" placeholder="Enter your full name" autocomplete="name" required>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="auth-field">
+                        <label for="auth-email">Email address</label>
+                        <div class="auth-input-wrap">
+                            <i class="bi bi-envelope"></i>
+                            <input id="auth-email" name="email" type="email" class="form-control" placeholder="you@example.com" autocomplete="email" required>
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="pw">Password</label>
+                        <div class="auth-input-wrap auth-password-wrap">
+                            <i class="bi bi-lock"></i>
+                            <input name="password" id="pw" type="password" class="form-control" placeholder="Enter your password" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" required minlength="8">
+                            <button class="auth-eye" type="button" data-password-toggle="pw" aria-label="Show password" aria-pressed="false">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        {% if mode == 'register' %}<small class="auth-hint">Use at least 8 characters.</small>{% endif %}
+                    </div>
+
+                    <button class="auth-submit" type="submit">
+                        <span>{{ 'Create account' if mode == 'register' else 'Sign in securely' }}</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="auth-switch">
+                    {% if mode == 'register' %}
+                        Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+                    {% else %}
+                        New to PowerSaver AI? <a href="{{ url_for('auth', mode='register') }}">Create an account</a>
+                    {% endif %}
+                </div>
+                <a class="auth-back" href="{{ url_for('index') }}"><i class="bi bi-arrow-left"></i> Back to home</a>
+            </div>
+            <p class="auth-card-note"><i class="bi bi-lock-fill"></i> Your account details are protected by secure authentication.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

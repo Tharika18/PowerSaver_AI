@@ -1,0 +1,20 @@
+{
+  "active_model": "RandomForest",
+  "target": "ElectricityBill",
+  "features": [
+    "Fan",
+    "Refrigerator",
+    "AirConditioner",
+    "Television",
+    "Monitor",
+    "MotorPump",
+    "Month",
+    "MonthlyHours",
+    "TariffRate",
+    "City",
+    "Company"
+  ],
+  "training_rows": 36276,
+  "testing_rows": 9069,
+  "note": "Predicts electricity bill amount in the dataset; it does not predict kWh."
+}

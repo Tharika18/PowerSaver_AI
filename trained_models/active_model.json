@@ -1,0 +1,10 @@
+{
+  "active_model": "RandomForest",
+  "feature_columns": [
+    "lag1",
+    "lag2",
+    "roll3"
+  ],
+  "target": "units_kwh",
+  "trained_rows": 20
+}

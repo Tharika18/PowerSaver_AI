@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Appliances – PowerSaver AI{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-plug text-success"></i> Appliances</h2>
+  <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addApp"><i class="bi bi-plus-lg"></i> Add Appliance</button>
+</div>
+
+<div class="alert alert-info small">
+  <i class="bi bi-calculator"></i> Estimated monthly kWh = (Wattage × Quantity × Daily Hours × Monthly Days) / 1000. Values are estimates.
+</div>
+
+{% if appliances %}
+<div class="row g-3">
+  {% for a in appliances %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm h-100 p-3">
+      <div class="d-flex justify-content-between">
+        <h5 class="mb-1">{{ a.name }}</h5>
+        <span class="badge bg-success-subtle text-success-emphasis">{{ a.category }}</span>
+      </div>
+      <p class="small text-muted mb-2">{{ a.wattage }}W × {{ a.quantity }} × {{ a.daily_hours }}h × {{ a.monthly_days }}d</p>
+      <div class="d-flex justify-content-between align-items-center">
+        <div><strong>{{ a.kwh }} kWh/mo</strong><br><small class="text-muted">Estimated consumption</small></div>
+        <form method="POST" action="{{ url_for('delete_appliance', aid=a.id) }}" onsubmit="return confirm('Delete?')">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">No appliances yet.</p>
+{% endif %}
+
+<!-- Add appliance -->
+<div class="modal fade" id="addApp" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <form method="POST">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="modal-header"><h5 class="modal-title">Add Appliance</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body row g-2">
+        <div class="col-12"><label class="form-label">Name</label><input name="name" class="form-control" required></div>
+        <div class="col-12"><label class="form-label">Category</label>
+          <select name="category" class="form-select" required>
+            <option>Air Conditioner</option><option>Refrigerator</option><option>Washing Machine</option>
+            <option>Television</option><option>Water Heater</option><option>Microwave</option>
+            <option>Fan</option><option>Light</option><option>Other</option>
+          </select></div>
+        <div class="col-6"><label class="form-label">Wattage</label><input type="number" step="0.1" name="wattage" class="form-control" required></div>
+        <div class="col-6"><label class="form-label">Quantity</label><input type="number" name="quantity" class="form-control" value="1" required></div>
+        <div class="col-6"><label class="form-label">Daily Hours</label><input type="number" step="0.1" name="daily_hours" class="form-control" value="4" required></div>
+        <div class="col-6"><label class="form-label">Monthly Days</label><input type="number" name="monthly_days" class="form-control" value="30" required></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-success">Add</button></div>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Admin – PowerSaver AI{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-shield-lock text-success"></i> Admin Dashboard</h2>
+
+{% if mode == 'tariff' %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card p-3 shadow-sm">
+      <h6>Add Tariff Slab</h6>
+      <form method="POST">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="mb-2"><label class="form-label">Name</label><input name="slab_name" class="form-control" required></div>
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label">Min Units</label><input type="number" step="0.01" name="min_units" class="form-control" required></div>
+          <div class="col-6"><label class="form-label">Max Units</label><input type="number" step="0.01" name="max_units" class="form-control" required></div>
+          <div class="col-6"><label class="form-label">Rate ₹/unit</label><input type="number" step="0.01" name="rate" class="form-control" required></div>
+          <div class="col-6"><label class="form-label">Fixed ₹</label><input type="number" step="0.01" name="fixed" class="form-control" value="0"></div>
+        </div>
+        <div class="form-check my-2"><input class="form-check-input" type="checkbox" name="active" checked><label class="form-check-label">Active</label></div>
+        <button class="btn btn-success btn-sm">Add</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card p-3 shadow-sm">
+      <h6>Existing Slabs</h6>
+      <table class="table table-sm">
+        <thead><tr><th>Name</th><th>Range</th><th>Rate</th><th>Fixed</th><th>Active</th></tr></thead>
+        <tbody>
+          {% for s in slabs %}
+          <tr><td>{{ s.slab_name }}</td><td>{{ s.min_units }}–{{ s.max_units }}</td>
+            <td>₹{{ s.rate_per_unit }}</td><td>₹{{ s.fixed_charge }}</td>
+            <td>{% if s.is_active %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>
+<style>
+/* PowerSaver AI Admin Dashboard - Readability */
+.stat-card h3 { font-size: 2rem; }
+.stat-card small { font-size: 0.95rem; }
+.card h6 { font-size: 1.15rem; font-weight: 600; }
+.card p, .card small, .card li { font-size: 0.95rem; }
+.table { font-size: 1rem; }
+.table th { font-size: 1rem; font-weight: 700; }
+.table td { font-size: 0.98rem; }
+.btn { font-size: 0.95rem; }
+#train-all-state { font-size: 1rem !important; }
+#train-all-output { font-size: 0.9rem !important; line-height: 1.6; }
+</style>
+
+{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% else %}
+
+<div class="row g-3 mb-3">
+  {% for label, val, icon, color in [
+    ('Total Users', users, 'bi-people', 'primary'),
+    ('Active Users', active, 'bi-person-check', 'success'),
+    ('Total Bills', bills, 'bi-receipt', 'info'),
+    ('Total Appliances', appliances, 'bi-plug', 'warning')
+  ] %}
+  <div class="col-md-3">
+    <div class="card stat-card shadow-sm p-3">
+      <i class="bi {{ icon }} fs-3 text-{{ color }}"></i>
+      <h3 class="mb-0">{{ val }}</h3>
+      <small class="text-muted">{{ label }}</small>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card p-3 shadow-sm">
+      <h6>Users</h6>
+      <div class="table-responsive">
+        <table class="table table-dark table-sm table-hover align-middle mb-0">
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for u in user_list %}
+            <tr>
+              <td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td>
+              <td>{% if u.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Disabled</span>{% endif %}</td>
+              <td>
+                <form method="POST" action="{{ url_for('admin_toggle_user', uid=u.id) }}" class="d-inline">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-warning">Toggle</button>
+                </form>
+                <form method="POST" action="{{ url_for('admin_delete_user', uid=u.id) }}" class="d-inline" onsubmit="return confirm('Delete user?')">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card p-3 shadow-sm">
+      <div class="card p-3 shadow-sm mb-3">
+      <h6>Appliance AI Model</h6>
+      <p class="small text-muted mb-2">Separate from the electricity bill prediction model.</p>
+      {% if appliance_ai and appliance_ai.available %}
+        <div class="small mb-2">
+          <strong>Active model:</strong> {{ appliance_ai.best }}<br>
+          {% if appliance_ai.mae is not none %}MAE: {{ '%.5f'|format(appliance_ai.mae) }}<br>{% endif %}
+          {% if appliance_ai.rmse is not none %}RMSE: {{ '%.5f'|format(appliance_ai.rmse) }}<br>{% endif %}
+          {% if appliance_ai.r2 is not none %}R²: {{ '%.4f'|format(appliance_ai.r2) }}{% endif %}
+        </div>
+      {% else %}
+        <p class="small text-muted">No appliance model metrics found yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="card p-3 shadow-sm mb-3 border-success">
+      <h6><i class="bi bi-lightning-charge"></i> Household Bill Prediction</h6>
+      <p class="small text-muted mb-2">
+        Train the household electricity consumption model using genuine EB bill history from MySQL.
+      </p>
+      <form method="POST" action="{{ url_for('admin_train') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn btn-success btn-sm" type="submit">
+          <i class="bi bi-play-circle"></i> Train Bill Prediction Model
+        </button>
+      </form>
+    </div>
+
+    <div class="card p-3 shadow-sm mb-3 border-success">
+      <h6><i class="bi bi-cpu"></i> Combined AI Training</h6>
+      <p class="small text-muted mb-2">
+        Train Appliance AI and Bill Amount AI together. Existing models are backed up before replacement.
+      </p>
+      <form id="train-all-form" method="POST" action="{{ url_for('admin_train_all') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button id="train-all-button" class="btn btn-success btn-sm" type="submit">
+          <i class="bi bi-play-circle"></i> Train All Models
+        </button>
+      </form>
+      <div class="mt-3">
+        <div class="small fw-semibold" id="train-all-state">Checking training status...</div>
+        <pre id="train-all-output" class="small mt-2 p-2 bg-dark text-light border border-secondary rounded"
+             style="max-height:220px; overflow:auto; white-space:pre-wrap;">Waiting for training status...</pre>
+      </div>
+    </div>
+    <h6>Recent Activity</h6>
+      <ul class="list-unstyled small mb-0">
+        {% for l in logs %}
+        <li class="mb-1"><strong>{{ l.action }}</strong> — {{ l.details[:50] if l.details else '' }}<br>
+          <span class="text-muted">{{ l.created_at }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+(function () {
+  const statusUrl = "{{ url_for('admin_train_all_status') }}";
+  const stateBox = document.getElementById("train-all-state");
+  const outputBox = document.getElementById("train-all-output");
+  const trainButton = document.getElementById("train-all-button");
+  if (!stateBox || !outputBox || !trainButton) return;
+
+  let timer = null;
+
+  async function refreshTrainingStatus() {
+    try {
+      const response = await fetch(statusUrl, {
+        headers: { "Accept": "application/json" },
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("Status request failed");
+
+      const data = await response.json();
+      const labels = {
+        idle: "Ready to train",
+        running: "Training both AI models...",
+        completed: "Training completed successfully",
+        failed: "Training failed — check the log below"
+      };
+
+      stateBox.textContent = labels[data.state] || "Training status unavailable";
+      outputBox.textContent = data.output || "No training output yet.";
+      trainButton.disabled = data.running;
+      trainButton.innerHTML = data.running
+        ? '<i class="bi bi-hourglass-split"></i> Training in progress...'
+        : '<i class="bi bi-play-circle"></i> Train All Models';
+
+      if (data.running && timer === null) {
+        timer = setInterval(refreshTrainingStatus, 3000);
+      } else if (!data.running && timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+    } catch (error) {
+      stateBox.textContent = "Could not retrieve training status.";
+      outputBox.textContent = error.message;
+    }
+  }
+
+  refreshTrainingStatus();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Reports – PowerSaver AI{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-file-earmark-pdf text-success"></i> Reports</h2>
+<div class="row g-3">
+  {% for key, label, icon in [
+    ('monthly','Monthly Bills','bi-receipt'),
+    ('yearly','Yearly Summary','bi-calendar'),
+    ('appliances','Appliance Report','bi-plug'),
+    ('prediction','Prediction Report','bi-magic')
+  ] %}
+  <div class="col-md-6">
+    <div class="card p-3 shadow-sm d-flex justify-content-between align-items-center flex-row">
+      <div><i class="bi {{ icon }} text-success fs-4"></i> <strong class="ms-2">{{ label }}</strong></div>
+      <a href="{{ url_for('report_pdf', rtype=key) }}" class="btn btn-success btn-sm"><i class="bi bi-download"></i> Download PDF</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

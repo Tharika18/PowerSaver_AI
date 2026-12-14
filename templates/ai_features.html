@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}AI Features – PowerSaver AI{% endblock %}
+{% block content %}
+<h2 class="mb-3 text-success"><i class="bi bi-lightning-charge-fill"></i> Smart Energy Insights</h2>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card p-4 shadow-sm h-100 border-0">
+      <h5 class="text-success"><i class="bi bi-receipt"></i> Next EB Bill Estimate</h5>
+      <p class="small text-muted">Choose a prediction period. Estimates use your own electricity bill history.</p>
+
+      <form method="POST">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="predict">
+        <label for="predictionPeriod" class="form-label small fw-semibold">Prediction period</label>
+        <select id="predictionPeriod" name="prediction_period" class="form-select mb-3">
+          <option value="this_month" selected>This month</option>
+          <option value="next_month">Next month</option>
+          <option value="next_two_months">Next 2 months</option>
+        </select>
+        <button class="btn btn-success">Calculate My Bill Estimate</button>
+      </form>
+
+      {% if prediction_result %}
+        {% if prediction_result.status == 'success' or prediction_result.ok %}
+        <div class="mt-4">
+          {% if prediction_result.message_title and prediction_result.message_text %}
+          <div class="rounded-3 p-3 mb-3" role="status" style="background:{{ '#E8F5E9' if prediction_result.message_type == 'success' else ('#FFF4CC' if prediction_result.message_type == 'warning' else '#E8F1FF') }};color:#183B2B;border:1px solid #B8CDBE;">
+            <h6 class="fw-bold mb-1" style="color:#123D30;">{{ prediction_result.message_title }}</h6>
+            <div class="small">{{ prediction_result.message_text }}</div>
+          </div>
+          {% endif %}
+
+          {% if prediction_result.forecasts %}
+          <div class="row g-3 mb-3">
+            {% for forecast in prediction_result.forecasts %}
+            <div class="col-12 col-md-6">
+              <div class="rounded-3 p-3 h-100" style="background:#E8F5E9;">
+                <div class="small fw-semibold" style="color:#267348;">
+                  {{ forecast.target_month|month_name }} {{ forecast.target_year }} Forecast
+                </div>
+                <div class="display-6 fw-bold" style="color:#176B42;">
+                  {{ "%.1f"|format(forecast.predicted_units|float) }} kWh
+                </div>
+                <div class="small" style="color:#397653;">Estimated household electricity usage</div>
+                <div class="small mt-2" style="color:#397653;">
+                  Confidence: {{ forecast.confidence }}
+                  {% if forecast.seasonal_used %} · Seasonal adjustment applied{% endif %}
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="rounded-3 p-3 mb-3" style="background:#E8F5E9;">
+            <div class="small fw-semibold" style="color:#267348;">Expected Electricity Usage</div>
+            <div class="display-6 fw-bold" style="color:#176B42;">
+              {{ "%.1f"|format(prediction_result.predicted_units|float) }} kWh
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="rounded-3 p-3" style="background:#EAF1FF;">
+            <div class="small fw-semibold" style="color:#345A9C;">Indicative EB Amount (Tariff Estimate)</div>
+            {% if prediction_result.predicted_amount is not none and prediction_result.predicted_amount|float > 0 %}
+            <div class="display-6 fw-bold" style="color:#244D91;">₹{{ "%.0f"|format(prediction_result.predicted_amount|float) }}</div>
+            {% else %}
+            <div class="fw-bold" style="color:#244D91;font-size:1rem;">Bill amount unavailable</div>
+            <div class="small fw-semibold" style="color:#345A78;">Tariff not verified — no amount has been estimated.</div>
+            {% endif %}
+            <div class="small" style="color:#345A78;">Bill amount is not calculated because the saved readings do not confirm whether your billing cycle is monthly or bi-monthly.</div>
+          </div>
+
+          <div class="alert mt-3 mb-0 small" style="background:#F5F7FA;color:#475569;border:1px solid #E2E8F0;">
+            <i class="bi bi-info-circle"></i>
+            This estimate is based on your previous electricity usage. Your actual consumption and EB bill may vary depending on usage and applicable charges.
+          </div>
+        </div>
+        {% else %}
+        <div class="alert alert-warning small mt-3 mb-0">{{ prediction_result.reason or prediction_result.message or 'Unable to calculate an estimate. Please check your bill history.' }}</div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card p-4 shadow-sm h-100 border-0">
+      <h5 class="text-success"><i class="bi bi-lightbulb-fill"></i> Smart Saving Suggestions</h5>
+      <p class="small text-muted">Discover which appliances use more electricity and find simple ways to reduce your bill.</p>
+      <form method="POST">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="generate_recommendations">
+        <button class="btn btn-success">Get Saving Suggestions</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card p-3 shadow-sm mb-4">
+  <h6><i class="bi bi-sliders"></i> What-If Simulator</h6>
+  <p class="small text-muted">Adjust daily hours per appliance to see instant impact.</p>
+  {% if appliances %}
+  <form id="simForm" class="row g-2">
+    {% for a in appliances %}
+    <div class="col-md-6">
+      <label class="form-label small">{{ a.name }} (current: {{ a.daily_hours }}h)</label>
+      <input type="range" class="form-range sim-hours" data-id="{{ a.id }}"
+             min="0" max="24" step="0.5" value="{{ a.daily_hours }}">
+      <span class="badge bg-success sim-val" id="val-{{ a.id }}">{{ a.daily_hours }}h</span>
+    </div>
+    {% endfor %}
+    <div class="col-12"><button type="button" class="btn btn-success btn-sm" id="runSim">Run Simulation</button></div>
+  </form>
+  <div id="simResult" class="mt-3"></div>
+  {% else %}
+  <p class="text-muted small">Add appliances to simulate.</p>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card p-3 shadow-sm">
+      <h6>Recommendations</h6>
+      {% if recommendations %}
+      <ul class="list-group list-group-flush">
+        {% for r in recommendations %}
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between">
+            <strong>{{ r.title }}</strong>
+            <span class="badge bg-{{ 'danger' if r.priority=='high' else ('warning' if r.priority=='medium' else 'secondary') }}">{{ r.priority }}</span>
+          </div>
+          <small class="text-muted">{{ r.description }}</small><br>
+          <small class="text-success">Potential energy saving: ~{{ r.estimated_saving_kwh }} kWh</small>
+          <form method="POST" action="{{ url_for('dismiss_recommendation', rid=r.id) }}" class="d-inline float-end">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-outline-secondary">Dismiss</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="text-muted small mb-0">No recommendations yet.</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card p-3 shadow-sm">
+      <h6 class="text-success">Your Previous Bill Estimates</h6>
+      {% if predictions %}
+      <label for="predictionMonth" class="form-label small text-muted mt-2">Select prediction month</label>
+      <select id="predictionMonth" class="form-select form-select-sm mb-3">
+        {% for p in predictions %}
+        <option value="prediction-{{ loop.index0 }}" {% if loop.first %}selected{% endif %}>
+          {{ p.target_month|month_name }} {{ p.target_year }}
+        </option>
+        {% endfor %}
+      </select>
+      <ul class="list-group list-group-flush small">
+        {% for p in predictions %}
+        <li class="list-group-item py-3 prediction-month-item"
+            id="prediction-{{ loop.index0 }}"
+            {% if not loop.first %}hidden{% endif %}>
+          <div class="fw-semibold">{{ p.target_month|month_name }} {{ p.target_year }}</div>
+          <div class="d-flex justify-content-between mt-2">
+            <span class="text-success">{{ "%.0f"|format(p.predicted_units|float) }} Units</span>
+            {% if p.predicted_amount is not none and p.predicted_amount|float > 0 %}
+            <strong style="color:#244D91;">₹{{ "%.0f"|format(p.predicted_amount|float) }}</strong>
+            {% else %}
+            <span class="small text-muted">Bill amount not calculated — billing cycle unverified</span>
+            {% endif %}
+          </div>
+          <small class="text-secondary">Estimated electricity usage only</small>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="text-muted small mb-0">None yet.</p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const predictionMonthSelect = document.getElementById('predictionMonth');
+if (predictionMonthSelect) {
+  predictionMonthSelect.addEventListener('change', function () {
+    document.querySelectorAll('.prediction-month-item').forEach(item => {
+      item.hidden = item.id !== this.value;
+    });
+  });
+}
+</script>
+
+<script>
+const csrf = '{{ csrf_token() }}';
+document.querySelectorAll('.sim-hours').forEach(r => {
+  r.addEventListener('input', e => {
+    document.getElementById('val-' + e.target.dataset.id).textContent = e.target.value + 'h';
+  });
+});
+document.getElementById('runSim')?.addEventListener('click', async () => {
+  const fd = new FormData();
+  fd.append('_csrf', csrf);
+  document.querySelectorAll('.sim-hours').forEach(r => fd.append('hours_' + r.dataset.id, r.value));
+  const res = await fetch('{{ url_for("simulate") }}', { method: 'POST', body: fd });
+  const data = await res.json();
+  const el = document.getElementById('simResult');
+  el.innerHTML = `
+    <div class="alert alert-success mb-0">
+      <strong>Current: ${data.current_kwh} kWh</strong> → <strong>New: ${data.new_kwh} kWh</strong><br>
+      Energy saved: <strong>${data.saved_kwh} kWh</strong><br>
+      Estimated money saved: <strong>₹${Number(data.saved_rs).toFixed(2)}</strong><br>
+      <small>Estimated two-month bill before: ₹${Number(data.current_bill_estimate).toFixed(2)} | After: ₹${Number(data.new_bill_estimate).toFixed(2)}</small><br>
+      <small>${data.note || 'Indicative tariff estimate; actual EB bill may differ.'}</small>
+    </div>`;
+});
+</script>
+{% endblock %}

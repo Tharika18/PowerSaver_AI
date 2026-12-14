@@ -1,0 +1,23 @@
+{
+  "active_model": "RandomForest",
+  "feature_columns": [
+    "lag1",
+    "lag2",
+    "roll3",
+    "category_id",
+    "hour_of_day",
+    "day_of_week"
+  ],
+  "categories": {
+    "cooling": 0,
+    "kitchen": 1,
+    "multimedia": 2,
+    "other": 3,
+    "washing": 4
+  },
+  "target": "hourly_units_kwh",
+  "training_rows": 23618,
+  "testing_rows": 5928,
+  "devices": 42,
+  "note": "Appliance-level hourly estimate; not whole-household bill consumption."
+}

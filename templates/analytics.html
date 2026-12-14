@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Analytics – PowerSaver AI{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-graph-up text-success"></i> Analytics</h2>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card p-3 shadow-sm">
+      <h6>Consumption Trend</h6>
+      <canvas id="trend" height="140"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card p-3 shadow-sm">
+      <h6>Bill Amounts</h6>
+      <canvas id="bar" height="200"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="card p-3 shadow-sm mt-3">
+  <h6>Month-over-Month Changes</h6>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead><tr><th>Month</th><th>Units</th><th>Amount</th><th>Change</th></tr></thead>
+      <tbody>
+        {% for b in bills %}
+        <tr>
+          <td>{{ b.billing_month|month_name }} {{ b.billing_year }}</td>
+          <td>{{ b.units_kwh }}</td>
+          <td>₹{{ b.amount_rs }}</td>
+          <td>
+            {% if loop.index0 > 0 %}
+              {% set prev = bills[loop.index0 - 1].units_kwh|float %}
+              {% set cur = b.units_kwh|float %}
+              {% set chg = ((cur - prev) / prev * 100) if prev else 0 %}
+              <span class="badge bg-{{ 'danger' if chg > 0 else 'success' }}">{{ '%+.1f' % chg }}%</span>
+            {% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const labels = {{ (bills|map(attribute='billing_month')|list)|tojson }}.map((m,i) => m + '/' + {{ (bills|map(attribute='billing_year')|list)|tojson }}[i]);
+const units = {{ (bills|map(attribute='units_kwh')|list)|tojson }};
+const amts = {{ (bills|map(attribute='amount_rs')|list)|tojson }};
+if (labels.length) {
+  new Chart(document.getElementById('trend'), { type: 'line',
+    data: { labels, datasets: [{ label: 'kWh', data: units, borderColor: '#16865B', backgroundColor: 'rgba(22,134,91,.15)', fill: true, tension: .3 }] },
+    options: { plugins: { legend: { display: false } } } });
+  new Chart(document.getElementById('bar'), { type: 'bar',
+    data: { labels, datasets: [{ label: '₹', data: amts, backgroundColor: '#2ecc71' }] },
+    options: { plugins: { legend: { display: false } } } });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,42 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+
+# Personal electricity bills and uploads
+bills/
+uploads/*
+!uploads/.gitkeep
+
+# Backups and logs
+*.backup*
+*.bak
+*.before_*
+*.save
+*.log
+*.metrics_backup*
+
+# Temporary model training
+trained_models/staging/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+rajapriyanga/
+
+# Generated model binaries and training backups
+trained_models/**/*.joblib
+trained_models/backups/
+
+# Generated appliance training data
+trained_models/appliance/hourly_appliance_energy.csv
+/PowerSaver_AI/
